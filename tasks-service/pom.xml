@@ -23,6 +23,10 @@
         <spring-ai.version>1.1.2</spring-ai.version>
         <!-- Version de l'app mobile : changer ICI uniquement pour chaque release -->
         <app.version>1.1</app.version>
+        <!-- Dossier du projet frontend (Angular + Capacitor) -->
+        <front.dir>${project.basedir}/../tasks-front</front.dir>
+        <!-- Tache Gradle : assembleDebug | assembleRelease | bundleRelease -->
+        <android.gradle.task>assembleDebug</android.gradle.task>
     </properties>
 
     <!-- AJOUT : BOM Spring AI -->
@@ -258,7 +262,8 @@
                 <artifactId>maven-surefire-plugin</artifactId>
             </plugin>
 
-            <!-- 4. Frontend : install Node + npm install + ng build -->
+            <!-- 4. Frontend : Node + npm install + ng build + cap sync android.
+                 L'ordre des executions (meme phase) est celui du pom. -->
             <plugin>
                 <groupId>com.github.eirslett</groupId>
                 <artifactId>frontend-maven-plugin</artifactId>
@@ -297,10 +302,23 @@
                         </configuration>
                         <phase>generate-resources</phase>
                     </execution>
+                    <!-- AJOUT : copie le build web dans android/ et genere
+                         capacitor-cordova-android-plugins/cordova.variables.gradle -->
+                    <execution>
+                        <id>cap sync android</id>
+                        <goals>
+                            <goal>npx</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>cap sync android</arguments>
+                            <workingDirectory>../tasks-front</workingDirectory>
+                        </configuration>
+                        <phase>generate-resources</phase>
+                    </execution>
                 </executions>
             </plugin>
 
-            <!-- 5. Antrun : zipper le build Angular pour OTA -->
+            <!-- 5. Antrun : ZIP OTA du build Angular + compilation de l'APK -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-antrun-plugin</artifactId>
@@ -316,6 +334,34 @@
                                 <zip destfile="${project.build.outputDirectory}/updates/v${app.version}.zip"
                                      basedir="${project.basedir}/src/main/resources/static"/>
                                 <echo message="[OTA] ZIP cree : updates/v${app.version}.zip"/>
+                            </target>
+                        </configuration>
+                    </execution>
+
+                    <!-- AJOUT : compilation Android via Gradle (Linux/macOS + Windows) -->
+                    <execution>
+                        <id>build-android-apk</id>
+                        <phase>package</phase>
+                        <goals><goal>run</goal></goals>
+                        <configuration>
+                            <target>
+                                <exec executable="./gradlew"
+                                      dir="${front.dir}/android"
+                                      osfamily="unix"
+                                      failonerror="true">
+                                    <arg value="${android.gradle.task}"/>
+                                </exec>
+                                <exec executable="gradlew.bat"
+                                      dir="${front.dir}/android"
+                                      osfamily="windows"
+                                      failonerror="true">
+                                    <arg value="${android.gradle.task}"/>
+                                </exec>
+                                <!-- Copie l'APK de debug a cote du JAR (ignore si release/aab) -->
+                                <copy file="${front.dir}/android/app/build/outputs/apk/debug/app-debug.apk"
+                                      tofile="${project.build.directory}/follow-task-${project.version}.apk"
+                                      failonerror="false"/>
+                                <echo message="[ANDROID] Build termine : ${android.gradle.task}"/>
                             </target>
                         </configuration>
                     </execution>
@@ -347,9 +393,13 @@
                     </plugin>
                 </plugins>
             </build>
+            <properties>
+                <!-- APK release (necessite un signingConfig dans android/app/build.gradle) -->
+                <android.gradle.task>assembleRelease</android.gradle.task>
+            </properties>
         </profile>
 
-        <!-- Usage : mvn package -P server-only (JAR sans APK ni Capacitor sync) -->
+        <!-- Usage : mvn package -P server-only (JAR sans cap sync ni APK) -->
         <profile>
             <id>server-only</id>
             <build>
