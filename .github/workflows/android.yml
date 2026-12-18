@@ -3,8 +3,8 @@ name: Build Android APK
 on:
   push:
     branches:
-      - '**android**'   # toute branche dont le nom contient "android"
-  workflow_dispatch:     # lancement manuel possible depuis l'onglet Actions
+      - '**android**'
+  workflow_dispatch:
 
 jobs:
   build-android:
@@ -40,7 +40,6 @@ jobs:
       - name: Build web app (Angular)
         run: npm run build
 
-      # Genere android/capacitor-cordova-android-plugins/cordova.variables.gradle
       - name: Capacitor sync
         run: npx cap sync android
 

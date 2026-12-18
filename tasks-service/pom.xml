@@ -303,14 +303,16 @@
                         <phase>generate-resources</phase>
                     </execution>
                     <!-- AJOUT : copie le build web dans android/ et genere
-                         capacitor-cordova-android-plugins/cordova.variables.gradle -->
+                         capacitor-cordova-android-plugins/cordova.variables.gradle.
+                         Le goal "npx" n'existe pas dans frontend-maven-plugin 1.9.0 :
+                         on utilise "npm exec", equivalent a npx. -->
                     <execution>
                         <id>cap sync android</id>
                         <goals>
-                            <goal>npx</goal>
+                            <goal>npm</goal>
                         </goals>
                         <configuration>
-                            <arguments>cap sync android</arguments>
+                            <arguments>exec -- cap sync android</arguments>
                             <workingDirectory>../tasks-front</workingDirectory>
                         </configuration>
                         <phase>generate-resources</phase>
@@ -399,7 +401,8 @@
             </properties>
         </profile>
 
-        <!-- Usage : mvn package -P server-only (JAR sans cap sync ni APK) -->
+        <!-- Usage : mvn package -P server-only (JAR sans cap sync ni APK).
+             phase=none desactive l'execution portant le meme id. -->
         <profile>
             <id>server-only</id>
             <build>
