@@ -61,8 +61,8 @@ export class IssueApercuDialogComponent implements OnInit, OnDestroy {
    */
   readonly commentaires = new SectionDifferee(
     () => Promise.all([
-      import('../../pages/private/project/show-master/issue-master.module'),
-      import('../../pages/private/project/show-master/comments/comments.component')
+      import('../../pages/private/workspace/show-master/issue-master.module'),
+      import('../../pages/private/workspace/show-master/comments/comments.component')
     ]).then(([, m]) => m.CommentsComponent),
     issue => ({issue}));
 

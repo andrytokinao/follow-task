@@ -28,7 +28,7 @@ import {
   supprimerTypename
 } from "../type/graphql.operations";
 import _default from "chart.js/dist/plugins/plugin.legend";
-import {NewIssueComponent} from "../pages/private//project/modal/new-issue/new-issue.component";
+import {NewIssueComponent} from "../pages/private/workspace/modal/new-issue/new-issue.component";
 import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
 import {UserService} from "./user.service";
 import {query} from "@angular/animations";
