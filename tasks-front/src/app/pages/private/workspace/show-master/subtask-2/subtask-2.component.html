@@ -107,7 +107,7 @@
                        [statuses]="statuses"
                        [issues]="assigneeFilteredTasks"
                        [createMenu]="createSubtask"
-                       (issueClick)="selectTask($event)"
+                       (issueClick)="ouvrirApercu($event)"
                        (statusDrop)="onStatusDrop($event)"
                        (createIssue)="onCreateInStatus($event)"
                        (issueUpdated)="refreshTasks()">

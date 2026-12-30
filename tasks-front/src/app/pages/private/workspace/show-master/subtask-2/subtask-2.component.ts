@@ -34,6 +34,7 @@ import { ConnectedPosition } from '@angular/cdk/overlay';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { NotificationService } from '../../../../../services/notification.service';
 import { ConfirmationDialogService } from '../../../../../services/confirmation-dialog.service';
+import {IssueApercuPopupService} from "../../../../../common/issue-apercu/issue-apercu-popup.service";
 
 interface DotColors { ring: string; track: string; text: string; }
 
@@ -191,7 +192,9 @@ export class Subtask2Component implements OnInit, AfterViewInit, OnDestroy {
     private eventService: EventsService,
     private toastr: ToastrService,
     private notificationService: NotificationService,
-    private confirmationDialogService: ConfirmationDialogService
+    private confirmationDialogService: ConfirmationDialogService,
+    private apercuPopup: IssueApercuPopupService,
+
   ) {}
 
   ngOnInit(): void {
@@ -234,7 +237,11 @@ export class Subtask2Component implements OnInit, AfterViewInit, OnDestroy {
     this.routerSubscription?.unsubscribe();
     this.notificationSubscription?.unsubscribe();
   }
-
+  ouvrirApercu(sub: Issue): void {
+    if (sub?.id != null) {
+      this.apercuPopup.ouvrir(sub);
+    }
+  }
   // ── Notifications ────────────────────────────────────────────────
   /**
    * Nouveautés non ouvertes sur une sous-tâche. Sur cette page on voit la
